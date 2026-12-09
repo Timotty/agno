@@ -775,6 +775,9 @@ class Parallel:
                 # A placeholder for an unresolved reference can never succeed:
                 # converting it to a failed StepOutput would let the run complete.
                 raise result
+            if isinstance(result, RunCancelledException):
+                # A cancelled run must stop, as in the sync execute(), not continue with a failed step.
+                raise result
             if isinstance(result, Exception):
                 step_name = getattr(self.steps[i], "name", f"step_{i}")
                 log_error(f"Parallel step {step_name} failed: {result}")
